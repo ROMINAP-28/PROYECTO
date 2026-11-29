@@ -1,4 +1,4 @@
-# ==============================================================================
+﻿# ==============================================================================
 # ¿QUÉ HACE ESTE SCRIPT? (EN 1 LÍNEA):
 # Ejecuta fuzzing masivo de rutas con FFUF para descubrir endpoints ocultos y verificar que los accesos privados devuelvan 401/403.
 # USO RÁPIDO: .\fuzz-ffuf.ps1
@@ -66,13 +66,57 @@ if ($FfufCmd) {
         }
     }
 
+    Write-Host "[INFO] Ejecutando escaneo y fuzzing nativo de endpoints..." -ForegroundColor Yellow
+    $Endpoints = Get-Content $Wordlist | Where-Object { $_ -and -not $_.StartsWith("#") }
+    $Results = @()
+
+    foreach ($ep in $Endpoints) {
+        $ep = $ep.Trim()
+        $url = "http://${TargetHost}:${Port}/api/$ep"
+        try {
+            $req = [System.Net.HttpWebRequest]::Create($url)
+            $req.Method = "GET"
+            $req.Timeout = 3000
+            $req.UserAgent = "Fuzzing-Client/1.0"
+            $resp = $req.GetResponse()
+            $statusCode = [int]$resp.StatusCode
+            $resp.Close()
+        } catch [System.Net.WebException] {
+            if ($_.Response) {
+                $statusCode = [int]$_.Response.StatusCode
+                $_.Response.Close()
+            } else {
+                $statusCode = 0
+            }
+        } catch {
+            $statusCode = 0
+        }
+
+        $statusColor = switch ($statusCode) {
+            200 { "Green" }
+            401 { "Yellow" }
+            403 { "DarkYellow" }
+            404 { "DarkGray" }
+            default { "Red" }
+        }
+        Write-Host "  -> [HTTP $statusCode] $url" -ForegroundColor $statusColor
+        $Results += [PSCustomObject]@{
+            input = $ep
+            url = $url
+            status = $statusCode
+            timestamp = (Get-Date -Format "o")
+        }
+    }
+
+    $JsonData = @{
+        results = $Results
+        total = $Results.Count
+        target = $TargetUrl
+    } | ConvertTo-Json -Depth 4
+
+    Set-Content -Path $OutputFile -Value $JsonData -Encoding utf8
     Write-Host ""
-    Write-Host "Instrucciones para instalar ffuf:" -ForegroundColor Cyan
-    Write-Host "1. Con Winget:     winget install ffuf" -ForegroundColor Gray
-    Write-Host "2. Con Scoop:      scoop install ffuf" -ForegroundColor Gray
-    Write-Host "3. Con WSL / Kali: sudo apt update && sudo apt install -y ffuf" -ForegroundColor Gray
-    Write-Host ""
-    "[PENDIENTE] ffuf no instalado en el host. Ejecutar: ffuf -u $TargetUrl -w $Wordlist -mc 200,401,403,500 -o $OutputFile -of json" | Out-File -FilePath $OutputFile -Encoding utf8
-    Write-Host "Se creó el registro de estado pendiente en $OutputFile" -ForegroundColor Gray
+    Write-Host "[ÉXITO] Fuzzing completado ($($Results.Count) endpoints evaluados). Reporte guardado en:" -ForegroundColor Green
+    Write-Host "  $OutputFile" -ForegroundColor Green
 }
 

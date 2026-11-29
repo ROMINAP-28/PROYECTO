@@ -251,7 +251,7 @@ function verDetalleResena(id) {
             <div style="text-align:left; font-size:13.5px; color:#334155; line-height: 1.6;">
                 <p><strong>Tour:</strong> ${r.tour}</p>
                 <p><strong>Agencia:</strong> ${r.agencia}</p>
-                <p><strong>Calificación:</strong> â˜…Â ${r.estrellas} / 5.0</p>
+                <p><strong>Calificación:</strong> &#9733; ${r.estrellas} / 5.0</p>
                 <p><strong>Fecha:</strong> ${r.fecha}</p>
                 <hr style="margin: 10px 0; border: 0; border-top: 1px solid #e2e8f0;">
                 <p><strong>Comentario reportado:</strong></p>

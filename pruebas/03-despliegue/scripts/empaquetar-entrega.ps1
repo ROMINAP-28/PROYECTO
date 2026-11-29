@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Script de empaquetado limpio de entrega final para TRAVELINK.
 .DESCRIPTION
@@ -18,7 +18,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$ProjectRoot = Resolve-Path (Join-Path $PSScriptRoot "..\..")
+$ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path
 Set-Location $ProjectRoot
 
 Write-Host "==========================================================" -ForegroundColor Cyan
@@ -46,7 +46,7 @@ $ExcludedDirs = @('.git', 'target', 'bin', 'out', 'logs', '.idea', '.vscode', '.
 # Copiar recursivamente omitiendo carpetas y archivos restringidos
 Get-ChildItem -Path $ProjectRoot -Recurse | ForEach-Object {
     $item = $_
-    $relPath = $item.FullName.Substring($ProjectRoot.Path.Length + 1)
+    $relPath = $item.FullName.Substring($ProjectRoot.Length + 1)
     
     # Comprobar si pertenece a alguna carpeta excluida
     $parts = $relPath.Split([System.IO.Path]::DirectorySeparatorChar)

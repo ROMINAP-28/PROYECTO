@@ -1,4 +1,4 @@
-# ==============================================================================
+﻿# ==============================================================================
 # ¿QUE HACE ESTE SCRIPT? (EN 1 LINEA):
 # Restaura el ultimo backup en una BD temporal en Docker, audita el conteo de tablas y destruye la BD temporal.
 # USO RAPIDO: .\restore-test.ps1
@@ -109,7 +109,7 @@ if ($DockerContainer) {
         foreach ($tbl in $Tables) {
             $query = "SELECT COUNT(*) FROM $tbl;"
             $Count = & docker exec -e "MYSQL_PWD=$PassDb" $DockerContainer mysql -u $UserDb -N -D $TestDbName -e "$query" 2>$null
-            if ($Count -ne $null -and $Count.Trim() -match '^\d+$') {
+            if ($null -ne $Count -and $Count.Trim() -match '^\d+$') {
                 $Clean = $Count.Trim()
                 Write-Host "  -> Tabla $tbl : $Clean filas" -ForegroundColor Green
             } else {
@@ -137,7 +137,7 @@ if ($DockerContainer) {
         $Tables = @("Rol", "Persona", "Usuario", "Agencia", "Destino", "Tour", "Reserva")
         foreach ($tbl in $Tables) {
             $Count = & mysql -h $HostDb -P $PortDb -u $UserDb -D $TestDbName -N -e "SELECT COUNT(*) FROM $tbl" 2>$null
-            if ($LASTEXITCODE -eq 0 -and $Count -ne $null) {
+            if ($LASTEXITCODE -eq 0 -and $null -ne $Count) {
                 Write-Host "  -> Tabla $tbl : $Count filas" -ForegroundColor Green
             } else {
                 Write-Host "  -> Tabla $tbl : 0 filas (vacia o sin datos)" -ForegroundColor DarkGray
@@ -156,7 +156,7 @@ if ($DockerContainer) {
     $HasCreateTable = Select-String -Path $TempSql -Pattern "CREATE TABLE" -Quiet
     $HasInserts = Select-String -Path $TempSql -Pattern "INSERT INTO" -Quiet
     
-    if ($HasCreateTable -and $SqlLines -gt 50) {
+    if ($HasCreateTable -and $HasInserts -and $SqlLines -gt 50) {
         Write-Host "[OK] Validacion Offline: Dump sintacticamente valido ($SqlLines lineas, contiene DDL y DML)." -ForegroundColor Green
         Write-Host "[OK] Integridad estructural de tablas comprobada en el archivo de backup." -ForegroundColor Green
     } else {

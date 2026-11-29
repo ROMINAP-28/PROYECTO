@@ -10,7 +10,7 @@ $ProjectRoot = Resolve-Path "$PSScriptRoot\..\.."
 Write-Host "=== [TRAVELINK] Compilacion de Artefacto de Produccion (JAR) ===" -ForegroundColor Cyan
 Set-Location $ProjectRoot
 
-if ($env:JAVA_HOME -eq $null -or $env:JAVA_HOME -eq "") {
+if ($null -eq $env:JAVA_HOME -or [string]::IsNullOrWhiteSpace($env:JAVA_HOME)) {
     $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
 }
 

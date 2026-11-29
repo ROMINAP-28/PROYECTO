@@ -98,4 +98,76 @@ public class ReservaServicioTest {
         assertFalse(resultado, "Debe retornar false si la reserva no existe");
         verify(tourFechaRepositorio, never()).devolverCupo(anyInt(), anyInt());
     }
+
+    @Test
+    @DisplayName("Cancelar una reserva ya cancelada debe retornar true inmediatamente")
+    void testCancelarReservaYaCancelada() {
+        reservaPrueba.setEstado("Cancelada");
+        when(reservaJpaRepositorio.findById(101)).thenReturn(Optional.of(reservaPrueba));
+
+        boolean resultado = reservaServicio.cancelar(101, "Reintento");
+
+        assertTrue(resultado, "Debe retornar true si ya estaba cancelada");
+        verify(tourFechaRepositorio, never()).devolverCupo(anyInt(), anyInt());
+    }
+
+    @Test
+    @DisplayName("Debe listar todas las reservas")
+    void testListarTodas() {
+        when(reservaJpaRepositorio.findAll()).thenReturn(Collections.singletonList(reservaPrueba));
+        java.util.List<Reserva> lista = reservaServicio.listarTodas();
+        assertEquals(1, lista.size());
+    }
+
+    @Test
+    @DisplayName("Debe buscar reserva por ID")
+    void testBuscarPorId() {
+        when(reservaJpaRepositorio.findById(101)).thenReturn(Optional.of(reservaPrueba));
+        Optional<Reserva> opt = reservaServicio.buscarPorId(101);
+        assertTrue(opt.isPresent());
+        assertEquals(101, opt.get().getIdReserva());
+    }
+
+    @Test
+    @DisplayName("Debe buscar reserva por código")
+    void testBuscarPorCodigo() {
+        when(reservaJpaRepositorio.findByCodigoReserva("TRV-TEST-001")).thenReturn(Optional.of(reservaPrueba));
+        Optional<Reserva> opt = reservaServicio.buscarPorCodigo("TRV-TEST-001");
+        assertTrue(opt.isPresent());
+        assertEquals("TRV-TEST-001", opt.get().getCodigoReserva());
+    }
+
+    @Test
+    @DisplayName("Debe listar reservas por usuario")
+    void testListarPorUsuario() {
+        when(reservaJpaRepositorio.findByIdUsuarioOrderByFechaRegistroDesc(5)).thenReturn(Collections.singletonList(reservaPrueba));
+        java.util.List<Reserva> lista = reservaServicio.listarPorUsuario(5);
+        assertEquals(1, lista.size());
+    }
+
+    @Test
+    @DisplayName("Debe listar reservas por agencia")
+    void testListarPorAgencia() {
+        when(reservaJpaRepositorio.findByIdAgenciaOrderByFechaRegistroDesc(2)).thenReturn(Collections.singletonList(reservaPrueba));
+        java.util.List<Reserva> lista = reservaServicio.listarPorAgencia(2);
+        assertEquals(1, lista.size());
+    }
+
+    @Test
+    @DisplayName("Debe devolver cupos de forma atómica")
+    void testDevolverCupoAtomico() {
+        when(tourFechaRepositorio.devolverCupo(45, 2)).thenReturn(1);
+        int filas = reservaServicio.devolverCupoAtomico(45, 2);
+        assertEquals(1, filas);
+        verify(tourFechaRepositorio, times(1)).devolverCupo(45, 2);
+    }
+
+    @Test
+    @DisplayName("Debe guardar una reserva")
+    void testGuardarReserva() {
+        when(reservaJpaRepositorio.save(any(Reserva.class))).thenReturn(reservaPrueba);
+        Reserva guardada = reservaServicio.guardar(reservaPrueba);
+        assertNotNull(guardada);
+        assertEquals("TRV-TEST-001", guardada.getCodigoReserva());
+    }
 }

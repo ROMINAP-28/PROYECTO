@@ -1,101 +1,118 @@
-# Módulo de Pruebas y Evidencias — TRAVELINK 🛡️
+# Suite Central de Pruebas — TRAVELINK 🧪
 
-Este directorio consolida todos los scripts de prueba, configuraciones de herramientas de seguridad, planes de carga, datos sintéticos y evidencias generadas para el sistema **TRAVELINK** (Spring Boot 3.3.13 / base auditada 3.3.4 + Java 21 + MySQL 8.0).
+**Sistema:** TRAVELINK — Plataforma de Gestión y Reserva Turística  
+**Institución:** UTP — Proyecto Integrador I  
+**Rúbrica de Evaluación:** Pruebas de Software, Pruebas de Seguridad, Despliegue, Monitoreo y Mantenimiento  
 
 ---
 
-## 1. Estructura del Directorio `pruebas/`
+## 📌 Tabla Resumen Maestra de Pruebas
+
+| Tipo de Prueba | Herramienta | Comando Principal | Ruta de Documentación y Scripts |
+| :--- | :--- | :--- | :--- |
+| **Pruebas Unitarias** | JUnit 5 + Mockito 5 | `.\mvnw.cmd clean test` | [`01-software/doc/DOC_pruebas_software.md`](01-software/doc/DOC_pruebas_software.md) |
+| **Pruebas de Integración** | Spring Boot Test + Testcontainers | `.\mvnw.cmd test -Dtest=ReservaPersistenciaIntegracionTest` | [`01-software/doc/DOC_pruebas_software.md`](01-software/doc/DOC_pruebas_software.md) |
+| **Cobertura de Código** | JaCoCo 0.8.12 | `.\mvnw.cmd clean verify` | [`01-software/doc/DOC_pruebas_software.md`](01-software/doc/DOC_pruebas_software.md) |
+| **Pruebas de Carga** | Apache JMeter 5.6.3 | `.\jmeter-load.ps1 -Tier 100` | [`01-software/doc/DOC_pruebas_software.md`](01-software/doc/DOC_pruebas_software.md) |
+| **Seguridad Dinámica (DAST)** | OWASP ZAP 2.15.0 | `.\zap-scan.ps1 -Port 8080` | [`02-seguridad/doc/DOC_pruebas_seguridad.md`](02-seguridad/doc/DOC_pruebas_seguridad.md) |
+| **Inyección SQL** | SQLMap 1.10.11 | `.\sqlmap-test.ps1 -Port 8080` | [`02-seguridad/doc/DOC_pruebas_seguridad.md`](02-seguridad/doc/DOC_pruebas_seguridad.md) |
+| **Fuzzing Web / Rutas** | FFUF 2.1.0 | `.\fuzz-ffuf.ps1 -Port 8080` | [`02-seguridad/doc/DOC_pruebas_seguridad.md`](02-seguridad/doc/DOC_pruebas_seguridad.md) |
+| **Escaneo de Servidor Web** | Nikto 2.1.6 | `.\recon-nikto.ps1 -Port 8080` | [`02-seguridad/doc/DOC_pruebas_seguridad.md`](02-seguridad/doc/DOC_pruebas_seguridad.md) |
+| **Reconocimiento de Red** | Nmap 7.80 | `.\recon-nmap.ps1 -Ports 8080,3307` | [`02-seguridad/doc/DOC_pruebas_seguridad.md`](02-seguridad/doc/DOC_pruebas_seguridad.md) |
+| **Análisis SCA (CVEs)** | OWASP Dependency-Check | `.\sca-dependency-check.ps1` | [`02-seguridad/doc/DOC_pruebas_seguridad.md`](02-seguridad/doc/DOC_pruebas_seguridad.md) |
+| **Verificación de Build** | Maven Package | `.\verificar-build.ps1` | [`03-despliegue/doc/DOC_pruebas_despliegue.md`](03-despliegue/doc/DOC_pruebas_despliegue.md) |
+| **Validación de Despliegue** | Docker Compose + cURL | `.\verificar-despliegue.ps1` | [`03-despliegue/doc/DOC_pruebas_despliegue.md`](03-despliegue/doc/DOC_pruebas_despliegue.md) |
+| **Prueba de Rollback** | Git Rollback Verifier | `.\verificar-rollback.ps1` | [`03-despliegue/doc/DOC_pruebas_despliegue.md`](03-despliegue/doc/DOC_pruebas_despliegue.md) |
+| **Recolección de Métricas** | Prometheus + Actuator | `.\test-metricas.ps1` | [`04-monitoreo/doc/DOC_pruebas_monitoreo.md`](04-monitoreo/doc/DOC_pruebas_monitoreo.md) |
+| **Auditoría de Logs** | Grafana Loki + LogQL | `.\test-logs-loki.ps1` | [`04-monitoreo/doc/DOC_pruebas_monitoreo.md`](04-monitoreo/doc/DOC_pruebas_monitoreo.md) |
+| **Evaluación de Alertas** | Prometheus Alert Rules | `.\test-alerta-caida.ps1` | [`04-monitoreo/doc/DOC_pruebas_monitoreo.md`](04-monitoreo/doc/DOC_pruebas_monitoreo.md) |
+| **Prueba de Restauración** | Restore-Test en Docker | `.\restore-test.ps1 -Puerto 3307` | [`05-mantenimiento/doc/DOC_pruebas_mantenimiento.md`](05-mantenimiento/doc/DOC_pruebas_mantenimiento.md) |
+| **Integridad de Backups** | SHA-256 Checksum | `.\test-integridad-sha256.ps1` | [`05-mantenimiento/doc/DOC_pruebas_mantenimiento.md`](05-mantenimiento/doc/DOC_pruebas_mantenimiento.md) |
+| **Automatización Preventiva** | Linux Cron / Task Scheduler | `crontab crontab.cron` | [`05-mantenimiento/doc/DOC_pruebas_mantenimiento.md`](05-mantenimiento/doc/DOC_pruebas_mantenimiento.md) |
+
+---
+
+## 📁 Estructura del Directorio `pruebas/`
 
 ```text
 pruebas/
-├── README.md                          # Este manual de pruebas
-├── entorno/                           # Control del ciclo de vida del ambiente de pruebas
-│   ├── reset-db.ps1 / .sh             # Reinicio de contenedores y volúmenes Docker
-│   └── seed.ps1 / .sh                 # Carga de datos sintéticos (sql/seed_pruebas.sql)
-├── seguridad/                         # Pruebas de seguridad automatizadas y estáticas
-│   ├── scripts/                       # Scripts de escaneo (versiones PowerShell y Bash)
-│   │   ├── sca-dependency-check.ps1 / .sh # Análisis de dependencias (OWASP Dependency-Check)
-│   │   ├── recon-nmap.ps1 / .sh       # Reconocimiento de puertos y servicios
-│   │   ├── recon-nikto.ps1 / .sh      # Escaneo de vulnerabilidades y cabeceras web
-│   │   ├── zap-scan.ps1 / .sh         # DAST automatizado con OWASP ZAP Baseline
-│   │   ├── fuzz-ffuf.ps1 / .sh        # Fuzzing de endpoints REST
-│   │   └── sqlmap-test.ps1 / .sh      # Pruebas controladas de inyección SQL
-│   ├── wordlists/
-│   │   └── api-endpoints.txt          # Diccionario de 56 rutas REST evaluadas
+├── README.md                          <-- Esta guía maestra
+├── 01-software/                       <-- Pruebas de software (Unitarias, Integración, Cobertura y Carga)
+│   ├── doc/
+│   │   └── DOC_pruebas_software.md
+│   ├── entorno/                       <-- Scripts para resetear y sembrar datos en BD de pruebas
+│   │   ├── reset-db.ps1 / .sh
+│   │   └── seed.ps1 / .sh
+│   └── rendimiento/                   <-- Plan JMeter y automatizadores
+│       ├── travelink.jmx
+│       ├── jmeter-load.ps1
+│       └── jmeter-load.sh
+├── 02-seguridad/                      <-- Pruebas de seguridad (ZAP, SQLMap, FFUF, Nikto, Nmap, SCA)
+│   ├── doc/
+│   │   └── DOC_pruebas_seguridad.md
 │   ├── config/
-│   │   └── zap.yaml                   # Reglas y configuración del escaneo ZAP
-│   └── payloads/
-│       └── calificar.json             # Payload de prueba para PoC-03 (CSRF)
-├── rendimiento/                       # Pruebas de carga y estrés
-│   ├── travelink.jmx                  # Plan de pruebas JMeter (100, 300 y 500 usuarios)
+│   │   └── zap.yaml
+│   ├── payloads/
+│   │   └── calificar.json
+│   ├── wordlists/
+│   │   └── api-endpoints.lst
 │   └── scripts/
-│       └── jmeter-load.ps1 / .sh      # Ejecución non-GUI de JMeter en host o Docker
-└── evidencias/                        # Artefactos y reportes generados
-    ├── dependency-check/              # Reportes HTML, JSON, CSV y árbol de dependencias
-    ├── ffuf/                          # Resultados de fuzzing (ffuf-result.json)
-    ├── jmeter/                        # Resultados .jtl, resumen de métricas y reportes HTML
-    ├── nikto/                         # Salida de escaneo HTTP (nikto-output.txt)
-    ├── nmap/                          # Mapeo de puertos (nmap-recon.txt)
-    ├── sqlmap/                        # Reporte de no-inyectabilidad (sqlmap-results.txt)
-    └── zap/                           # Reportes ZAP Baseline (HTML, JSON estructurado)
+│       ├── zap-scan.ps1 / .sh
+│       ├── sqlmap-test.ps1 / .sh
+│       ├── fuzz-ffuf.ps1 / .sh
+│       ├── recon-nikto.ps1 / .sh
+│       ├── recon-nmap.ps1 / .sh
+│       └── sca-dependency-check.ps1 / .sh
+├── 03-despliegue/                     <-- Despliegue de Producción y Verificación
+│   ├── doc/
+│   │   └── DOC_pruebas_despliegue.md
+│   ├── docker/                        <-- Orquestación Docker Compose productiva
+│   │   └── docker-compose.prod.yml
+│   ├── maven/                         <-- Automatizadores de compilación Maven
+│   │   ├── build.ps1 / .sh
+│   │   └── settings.xml.example
+│   ├── servidor/                      <-- Nginx, certificados SSL/TLS y servicio systemd
+│   │   ├── nginx/ (travelink.conf, ssl/)
+│   │   ├── setup-servidor.sh
+│   │   └── travelink.service
+│   └── scripts/                       <-- Scripts de deploy, empaquetado, rollback y verificación
+│       ├── deploy.ps1 / .sh
+│       ├── ejecutar-local.bat
+│       ├── empaquetar-entrega.ps1
+│       ├── rollback.ps1 / .sh
+│       ├── verificar-build.ps1 / .sh
+│       ├── verificar-despliegue.ps1 / .sh
+│       └── verificar-rollback.ps1 / .sh
+├── 04-monitoreo/                      <-- Monitoreo y Observabilidad 360°
+│   ├── doc/
+│   │   └── DOC_pruebas_monitoreo.md
+│   ├── docker-compose.monitoring.yml  <-- Orquestador de los 7 microservicios de monitoreo
+│   ├── grafana/                       <-- Dashboards y aprovisionamiento de Grafana
+│   ├── loki/                          <-- Configuración del motor de logs Grafana Loki
+│   ├── prometheus/                    <-- Reglas de alerta y scraping de Prometheus
+│   ├── promtail/                      <-- Configuración de ingesta de logs Promtail
+│   └── scripts/                       <-- Verificación de métricas, Loki y alertas
+│       ├── test-alerta-caida.ps1 / .sh
+│       ├── test-logs-loki.ps1 / .sh
+│       └── test-metricas.ps1 / .sh
+└── 05-mantenimiento/                  <-- Pruebas de mantenimiento (Backups, Restore-test, Checksum y Cron)
+    ├── doc/
+    │   └── DOC_pruebas_mantenimiento.md
+    ├── cron/
+    │   └── crontab.cron
+    ├── backups/                       <-- Respaldos comprimidos e indexados por sha256
+    │   ├── travelink_backup_20261122_164625.sql.gz
+    │   └── travelink_backup_20261122_164625.sql.gz.sha256
+    ├── systemd/                       <-- Servicios y timers para servidores Linux
+    ├── windows/                       <-- Automatizador para Task Scheduler de Windows
+    ├── logrotate/                     <-- Política de rotación y compresión de logs
+    └── scripts/
+        ├── backup.ps1 / .sh
+        ├── restore.ps1 / .sh
+        ├── restore-test.ps1 / .sh
+        ├── test-integridad-sha256.ps1 / .sh
+        ├── healthcheck.ps1 / .sh
+        ├── limpiar-logs.ps1 / .sh
+        ├── reset-datos-prueba.ps1 / .sh
+        └── imagenes-en-uso.sql
 ```
-
----
-
-## 2. Pruebas Unitarias y de Integración (`Springboot/test/`)
-
-Las pruebas unitarias y de integración de la aplicación residen en `Springboot/test/` y se ejecutan mediante Maven Wrapper:
-
-```bash
-# Ejecutar todas las pruebas unitarias
-./mvnw -B clean test
-
-# En Windows PowerShell
-.\mvnw.cmd -B clean test
-```
-
-> **Nota:** La suite de pruebas de integración con base de datos real requiere que el servicio `travelink-db` esté levantado en el puerto 3307 o se excluye temporalmente con `-Dtest='!ReservaPersistenciaIntegracionTest'`.
-
----
-
-## 3. Requisitos Previos para Pruebas Dinámicas
-
-1. **Docker y Docker Compose:** Motor local activo (`docker compose version` >= 2.0).
-2. **Entorno local en ejecución:**
-   ```bash
-   docker compose up -d db app
-   ```
-3. **Herramientas opcionales en el host:**
-   - Si Nmap, Nikto, ffuf o JMeter no están instalados en el PATH, los scripts ejecutan sus alternativas basadas en Docker o generan un archivo de diagnóstico controlado.
-
----
-
-## 4. Cómo acceder según desde dónde ejecutes (app vs localhost)
-
-> [!IMPORTANT]
-> **Diferencia crítica entre `http://app:8080` y `http://localhost:8080`:**
-> - **Desde contenedores Docker (ZAP, SQLMap, JMeter en Docker, GitHub Actions runner):** Se utiliza `http://app:8080`. El nombre `app` es el hostname del servicio dentro de la red puente Docker `travelink-net`, resoluble **únicamente** por los contenedores conectados a dicha red. Si intentas ingresar a `http://app:8080` desde el navegador web de Windows (Chrome, Edge), el DNS del sistema operativo fallará con el error `DNS_PROBE_FINISHED_NXDOMAIN`.
-> - **Desde el navegador web o terminal (PowerShell / Bash) del equipo anfitrión:** Se utiliza **`http://localhost:8080`** (o `http://127.0.0.1:8080`). `docker-compose.yml` mapea y publica el puerto en la interfaz loopback (`127.0.0.1:8080:8080`) protegiendo el servicio de la red externa.
-> - **Protocolo HTTP vs HTTPS:** La aplicación sirve **HTTP plano** en el puerto 8080. Si colocas `https://` en la barra de direcciones o en `curl`, la conexión fallará por rechazo de protocolo hasta que se implemente un reverse proxy Nginx con terminación TLS.
-
----
-
-## 5. Orden Recomendado de Ejecución
-
-| Orden | Fase de Prueba | Script (PowerShell / Bash) | Salida Generada |
-|:---:|---|---|---|
-| **0** | Inicialización | `pruebas/entorno/reset-db.ps1`<br>`pruebas/entorno/seed.ps1` | Base de datos limpia con seed sintético en `http://127.0.0.1:8080` |
-| **1** | SCA (Dependencias) | `pruebas/seguridad/scripts/sca-dependency-check.ps1` | `pruebas/evidencias/dependency-check/` |
-| **2** | Reconocimiento | `pruebas/seguridad/scripts/recon-nmap.ps1`<br>`pruebas/seguridad/scripts/recon-nikto.ps1` | `pruebas/evidencias/nmap/nmap-recon.txt`<br>`pruebas/evidencias/nikto/nikto-output.txt` |
-| **3** | Fuzzing de API | `pruebas/seguridad/scripts/fuzz-ffuf.ps1` | `pruebas/evidencias/ffuf/ffuf-result.json` |
-| **4** | DAST (ZAP) | `pruebas/seguridad/scripts/zap-scan.ps1` | `pruebas/evidencias/zap/zap-report.html` y `.json` |
-| **5** | SQL Injection | `pruebas/seguridad/scripts/sqlmap-test.ps1` | `pruebas/evidencias/sqlmap/sqlmap-results.txt` |
-| **6** | Rendimiento | `pruebas/rendimiento/scripts/jmeter-load.ps1` | `pruebas/evidencias/jmeter/resumen-rendimiento.txt` y carpetas `tier_*_users/` |
-
----
-
-## 5. Gestión de Políticas de Versionado de Evidencias
-
-- **Versionadas en Git:** Evidencias ligeras textuales y métricas condensadas (`nmap-recon.txt`, `nikto-output.txt`, `sqlmap-results.txt`, `ffuf-result.json`, `zap-parsed.json`, `resumen-rendimiento.txt`, `statistics.json`, `dependency-tree.txt`, `parsed-deps.json`).
-- **Excluidas por `.gitignore`:** Archivos pesados binarios o generados en masa (`*.jtl`, carpetas `html_report/` completas excepto `statistics.json`, reportes HTML masivos de dependency-check y cookies temporales).
-

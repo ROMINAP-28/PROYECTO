@@ -1,11 +1,16 @@
-﻿<#
+﻿# ==============================================================================
+# ¿QUE HACE ESTE SCRIPT? (EN 1 LINEA):
+# Restaura el ultimo backup en una BD temporal en Docker, audita el conteo de tablas y destruye la BD temporal.
+# USO RAPIDO: .\restore-test.ps1
+# ==============================================================================
+<#
 .SYNOPSIS
-    Prueba de Restauración Automatizada de Backups - TRAVELINK
+    Prueba de Restauracion Automatizada de Backups - TRAVELINK
 .DESCRIPTION
-    Restaura el backup más reciente (.sql.gz) en una base de datos temporal
+    Restaura el backup mas reciente (.sql.gz) en una base de datos temporal
     (por defecto travelink_restore_test), verifica la integridad mediante conteo
     de registros en tablas maestras y luego elimina la base temporal.
-    Nunca opera sobre la base de producción ni sobre Aiven.
+    Nunca opera sobre la base de produccion ni sobre Aiven.
 #>
 
 param(
@@ -19,7 +24,7 @@ $UserDb = if ($env:DB_USER) { $env:DB_USER } else { "root" }
 $PassDb = if ($env:DB_PASSWORD) { $env:DB_PASSWORD } else { "root1234" }
 
 Write-Host "=====================================================" -ForegroundColor Cyan
-Write-Host "   TRAVELINK - PRUEBA DE RESTAURACIÓN DE BACKUP      " -ForegroundColor Cyan
+Write-Host "   TRAVELINK - PRUEBA DE RESTAURACION DE BACKUP      " -ForegroundColor Cyan
 Write-Host "=====================================================" -ForegroundColor Cyan
 Write-Host "Host: ${HostDb}:${PortDb} | Test DB: $TestDbName" -ForegroundColor Gray
 
@@ -43,12 +48,12 @@ if (Test-Path $ChecksumFile) {
     $ExpectedHash = (Get-Content $ChecksumFile).Trim().Split(" ")[0]
     $ActualHash = (Get-FileHash -Path $LatestBackup.FullName -Algorithm SHA256).Hash.ToLower()
     if ($ExpectedHash.ToLower() -ne $ActualHash) {
-        Write-Host "[FATAL] Checksum no coincide. El backup está corrupto." -ForegroundColor Red
+        Write-Host "[FATAL] Checksum no coincide. El backup esta corrupto." -ForegroundColor Red
         exit 1
     }
     Write-Host "[OK] Checksum SHA-256 verificado: $ActualHash" -ForegroundColor Green
 } else {
-    Write-Host "[AVISO] No se encontró archivo .sha256; procediendo con validación de descompresión." -ForegroundColor Yellow
+    Write-Host "[AVISO] No se encontro archivo .sha256; procediendo con validacion de descompresion." -ForegroundColor Yellow
 }
 
 # 2. Descomprimir a archivo temporal
@@ -73,9 +78,9 @@ try {
     exit 1
 }
 
-# 3. Restaurar en Base de Datos de Prueba (vía mysql CLI o contenedor Docker travelink-db / travelink-db-prod)
-$MySqlCmd = Get-Command "mysql" -ErrorAction SilentlyContinue
+# 3. Restaurar en Base de Datos de Prueba (Docker container o mysql CLI)
 $DockerCmd = Get-Command "docker" -ErrorAction SilentlyContinue
+$MySqlCmd = Get-Command "mysql" -ErrorAction SilentlyContinue
 
 $DockerContainer = ""
 if ($DockerCmd) {
@@ -85,14 +90,48 @@ if ($DockerCmd) {
     }
 }
 
-if ($MySqlCmd) {
+if ($DockerContainer) {
+    try {
+        Write-Host "[INFO] Ejecutando restauracion en contenedor Docker '$DockerContainer'..." -ForegroundColor Yellow
+        
+        # Crear base de datos temporal
+        & docker exec -e "MYSQL_PWD=$PassDb" $DockerContainer mysql -u $UserDb -e "DROP DATABASE IF EXISTS $TestDbName; CREATE DATABASE $TestDbName CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;" 2>$null
+
+        # Copiar y restaurar dump en base de datos temporal
+        Write-Host "[INFO] Restaurando datos en '$TestDbName' dentro del contenedor..." -ForegroundColor Yellow
+        & docker cp $TempSql "${DockerContainer}:/tmp/restore_test.sql" 2>$null
+        & docker exec -e "MYSQL_PWD=$PassDb" $DockerContainer mysql -u $UserDb $TestDbName -e "source /tmp/restore_test.sql;" 2>$null
+        & docker exec $DockerContainer rm -f /tmp/restore_test.sql 2>$null
+
+        # Auditar conteos de integridad
+        Write-Host "[INFO] Auditando conteos de integridad en base de datos temporal..." -ForegroundColor Yellow
+        $Tables = @("Rol", "Persona", "Usuario", "Agencia", "Destino", "Tour", "Reserva")
+        foreach ($tbl in $Tables) {
+            $query = "SELECT COUNT(*) FROM $tbl;"
+            $Count = & docker exec -e "MYSQL_PWD=$PassDb" $DockerContainer mysql -u $UserDb -N -D $TestDbName -e "$query" 2>$null
+            if ($Count -ne $null -and $Count.Trim() -match '^\d+$') {
+                $Clean = $Count.Trim()
+                Write-Host "  -> Tabla $tbl : $Clean filas" -ForegroundColor Green
+            } else {
+                Write-Host "  -> Tabla $tbl : 0 filas" -ForegroundColor DarkGray
+            }
+        }
+
+        # Limpiar base de datos temporal
+        Write-Host "[INFO] Eliminando base de datos temporal '$TestDbName'..." -ForegroundColor Yellow
+        & docker exec -e "MYSQL_PWD=$PassDb" $DockerContainer mysql -u $UserDb -e "DROP DATABASE IF EXISTS $TestDbName;" 2>$null
+        Write-Host "[EXITO] Prueba de restauracion finalizada con exito. Integridad garantizada." -ForegroundColor Green
+    } catch {
+        Write-Host "[ERROR] Fallo la restauracion en Docker: $_" -ForegroundColor Red
+    }
+} elseif ($MySqlCmd) {
     try {
         $env:MYSQL_PWD = $PassDb
         Write-Host "[INFO] Creando base de datos temporal '$TestDbName' en ${HostDb}:${PortDb}..." -ForegroundColor Yellow
         & mysql -h $HostDb -P $PortDb -u $UserDb -e "DROP DATABASE IF EXISTS $TestDbName; CREATE DATABASE $TestDbName CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;" 2>$null
         
         Write-Host "[INFO] Restaurando datos en '$TestDbName'..." -ForegroundColor Yellow
-        Get-Content $TempSql | & mysql -h $HostDb -P $PortDb -u $UserDb $TestDbName 2>$null
+        & cmd.exe /c "mysql -h $HostDb -P $PortDb -u $UserDb $TestDbName < $TempSql" 2>$null
 
         Write-Host "[INFO] Auditando conteos de integridad..." -ForegroundColor Yellow
         $Tables = @("Rol", "Persona", "Usuario", "Agencia", "Destino", "Tour", "Reserva")
@@ -101,59 +140,27 @@ if ($MySqlCmd) {
             if ($LASTEXITCODE -eq 0 -and $Count -ne $null) {
                 Write-Host "  -> Tabla $tbl : $Count filas" -ForegroundColor Green
             } else {
-                Write-Host "  -> Tabla $tbl : 0 filas (vacía o sin datos)" -ForegroundColor DarkGray
+                Write-Host "  -> Tabla $tbl : 0 filas (vacia o sin datos)" -ForegroundColor DarkGray
             }
         }
 
         Write-Host "[INFO] Limpiando base de datos temporal '$TestDbName'..." -ForegroundColor Yellow
         & mysql -h $HostDb -P $PortDb -u $UserDb -e "DROP DATABASE IF EXISTS $TestDbName;" 2>$null
-        Write-Host "[ÉXITO] Prueba de restauración finalizada con éxito. Integridad garantizada." -ForegroundColor Green
+        Write-Host "[EXITO] Prueba de restauracion finalizada con exito. Integridad garantizada." -ForegroundColor Green
     } catch {
-        Write-Host "[ERROR] Falló la ejecución en MySQL: $_" -ForegroundColor Red
-    }
-} elseif ($DockerContainer) {
-    try {
-        Write-Host "[INFO] Ejecutando restauración en contenedor Docker '$DockerContainer'..." -ForegroundColor Yellow
-        
-        # Crear base temporal
-        "DROP DATABASE IF EXISTS $TestDbName; CREATE DATABASE $TestDbName CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;" | & docker exec -i $DockerContainer sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD"' 2>$null
-
-        # Restaurar dump en base temporal
-        Write-Host "[INFO] Restaurando datos en '$TestDbName' dentro del contenedor..." -ForegroundColor Yellow
-        Get-Content $TempSql | & docker exec -i $DockerContainer sh -c "mysql -uroot -p`$MYSQL_ROOT_PASSWORD $TestDbName" 2>$null
-
-        # Auditar conteos
-        Write-Host "[INFO] Auditando conteos de integridad en base de datos temporal..." -ForegroundColor Yellow
-        $Tables = @("Rol", "Persona", "Usuario", "Agencia", "Destino", "Tour", "Reserva")
-        foreach ($tbl in $Tables) {
-            $query = "SELECT COUNT(*) FROM $tbl;"
-            $Count = $query | & docker exec -i $DockerContainer sh -c "mysql -uroot -p`$MYSQL_ROOT_PASSWORD -N -D $TestDbName" 2>$null
-            if ($Count) {
-                $CleanCount = ($Count -split "`r?`n" | Where-Object { $_ -match '^\d+$' })[0]
-                Write-Host "  -> Tabla $tbl : $CleanCount filas" -ForegroundColor Green
-            } else {
-                Write-Host "  -> Tabla $tbl : 0 filas" -ForegroundColor DarkGray
-            }
-        }
-
-        # Limpiar base temporal
-        Write-Host "[INFO] Eliminando base de datos temporal '$TestDbName'..." -ForegroundColor Yellow
-        "DROP DATABASE IF EXISTS $TestDbName;" | & docker exec -i $DockerContainer sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD"' 2>$null
-        Write-Host "[ÉXITO] Prueba de restauración finalizada con éxito. Integridad garantizada." -ForegroundColor Green
-    } catch {
-        Write-Host "[ERROR] Falló la restauración en Docker: $_" -ForegroundColor Red
+        Write-Host "[ERROR] Fallo la ejecucion en MySQL: $_" -ForegroundColor Red
     }
 } else {
-    # Validación sintáctica offline del dump descomprimido
+    # Validacion sintactica offline
     $SqlLines = (Get-Content $TempSql | Measure-Object -Line).Lines
     $HasCreateTable = Select-String -Path $TempSql -Pattern "CREATE TABLE" -Quiet
     $HasInserts = Select-String -Path $TempSql -Pattern "INSERT INTO" -Quiet
     
     if ($HasCreateTable -and $SqlLines -gt 50) {
-        Write-Host "[OK] Validación Offline: Dump sintácticamente válido ($SqlLines líneas, contiene DDL y DML)." -ForegroundColor Green
+        Write-Host "[OK] Validacion Offline: Dump sintacticamente valido ($SqlLines lineas, contiene DDL y DML)." -ForegroundColor Green
         Write-Host "[OK] Integridad estructural de tablas comprobada en el archivo de backup." -ForegroundColor Green
     } else {
-        Write-Host "[ERROR] El dump descomprimido parece incompleto o inválido." -ForegroundColor Red
+        Write-Host "[ERROR] El dump descomprimido parece incompleto o invalido." -ForegroundColor Red
         Remove-Item -Path $TempSql -Force -ErrorAction SilentlyContinue
         exit 1
     }

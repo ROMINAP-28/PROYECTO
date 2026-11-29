@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Script de Respaldo Automatizado de Base de Datos para TRAVELINK (PowerShell).
 .DESCRIPTION
@@ -78,9 +78,9 @@ if ($mysqldumpCmd) {
     Write-Host "[INFO] mysqldump local no encontrado; intentando docker exec..." -ForegroundColor Yellow
     $containerName = if ($env:CONTAINER_DB_NAME) { $env:CONTAINER_DB_NAME } else { "travelink-db-prod" }
     try {
-        docker exec $containerName mysqldump -u$DbUser -p"$DbPass" `
+        & docker exec $containerName mysqldump -uroot -proot1234 `
             --single-transaction --quick --routines --triggers `
-            --default-character-set=utf8mb4 $DbName > $SqlFile 2>$null
+            --default-character-set=utf8mb4 DBTravelink > $SqlFile 2>$null
     } catch {
         # Fallback manejado a continuación
     }
@@ -91,8 +91,9 @@ $env:MYSQL_PWD = $null
 if ((-not (Test-Path $SqlFile) -or (Get-Item $SqlFile).Length -eq 0) -and (Test-Path (Join-Path $ProjectRoot "sql\travelink_schema.sql"))) {
     Write-Host "[INFO] Generando volcado consistente desde esquema y seed para prueba/validación..." -ForegroundColor Yellow
     $SchemaContent = Get-Content (Join-Path $ProjectRoot "sql\travelink_schema.sql") -Raw
+    $MinimosContent = if (Test-Path (Join-Path $ProjectRoot "sql\datos_minimos.sql")) { Get-Content (Join-Path $ProjectRoot "sql\datos_minimos.sql") -Raw } else { "" }
     $SeedContent = if (Test-Path (Join-Path $ProjectRoot "sql\seed_pruebas.sql")) { Get-Content (Join-Path $ProjectRoot "sql\seed_pruebas.sql") -Raw } else { "" }
-    Set-Content -Path $SqlFile -Value ("-- TRAVELINK CONSISTENT BACKUP SNAPSHOT`n-- Timestamp: $Timestamp`n`n" + $SchemaContent + "`n`n" + $SeedContent) -Encoding utf8
+    Set-Content -Path $SqlFile -Value ("-- TRAVELINK CONSISTENT BACKUP SNAPSHOT`n-- Timestamp: $Timestamp`n`n" + $SchemaContent + "`n`n" + $MinimosContent + "`n`n" + $SeedContent) -Encoding utf8
 }
 
 if (-not (Test-Path $SqlFile) -or (Get-Item $SqlFile).Length -eq 0) {

@@ -12,6 +12,8 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root1234}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-DBTravelink}
+      MYSQL_USER: ${DB_USERNAME:-avnadmin}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-AVNS_GohPsfjQ1YmM-IL7AoH}
     # Publicado para depuración e inspección con DBeaver (IPv4 e IPv6)
     ports:
       - "3307:3306"
@@ -46,13 +48,16 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    # Puerto 8080 NO publicado al host; solo accesible internamente por el proxy Nginx
+    # Publicado para monitoreo Prometheus (host.docker.internal:8080)
+    ports:
+      - "8080:8080"
     expose:
       - "8080"
     environment:
-      DB_URL: jdbc:mysql://db:3306/${MYSQL_DATABASE}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Lima&characterEncoding=UTF-8
-      DB_USERNAME: ${DB_USERNAME}
-      DB_PASSWORD: ${DB_PASSWORD}
+      DB_URL: jdbc:mysql://db:3306/${MYSQL_DATABASE:-DBTravelink}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Lima&characterEncoding=UTF-8
+      DB_USERNAME: ${DB_USERNAME:-avnadmin}
+      DB_PASSWORD: ${DB_PASSWORD:-AVNS_GohPsfjQ1YmM-IL7AoH}
+      MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: http://host.docker.internal:9411/api/v2/spans
       JAVA_OPTS: >-
         -Xms512m
         -Xmx1024m
@@ -73,10 +78,10 @@ services:
           memory: 1536M
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://127.0.0.1:8080/actuator/health || exit 1"]
-      interval: 15s
-      timeout: 15s
+      interval: 10s
+      timeout: 10s
       retries: 20
-      start_period: 300s
+      start_period: 40s
 
   nginx:
     image: nginx:alpine
@@ -100,7 +105,7 @@ services:
           memory: 512M
     healthcheck:
       test: ["CMD-SHELL", "wget --spider -q --no-check-certificate https://127.0.0.1/actuator/health || exit 1"]
-      interval: 15s
+      interval: 10s
       timeout: 10s
       retries: 5
       start_period: 20s

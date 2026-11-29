@@ -1,9 +1,0 @@
-﻿================================================================================
-TRAVELINK - ESTADO REAL DEL MOTOR DE ALERTAS PROMETHEUS (RULE ENGINE)
-Timestamp: 2026-11-22 19:32:53
-Regla: TravelinkAppDown (for: 1m, severity: critical)
-================================================================================
-Endpoint: http://localhost:9090/api/v1/alerts
-
-Estado actual de alertas:
-{"status":"success","data":{"alerts":[]}}

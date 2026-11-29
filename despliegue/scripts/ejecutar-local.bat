@@ -4,11 +4,11 @@ echo ===================================================
 echo   TRAVELINK - Spring Boot 3 + API REST (Puerto 8080)
 echo ===================================================
 
-cd /d "%~dp0"
+cd /d "%~dp0\..\.."
 
-if exist "%~dp0.env" (
+if exist ".env" (
     echo [INFO] Cargando variables de entorno desde .env...
-    for /f "usebackq eol=# tokens=1,* delims==" %%i in ("%~dp0.env") do (
+    for /f "usebackq eol=# tokens=1,* delims==" %%i in (".env") do (
         if not "%%i"=="" (
             set "%%i=%%j"
         )

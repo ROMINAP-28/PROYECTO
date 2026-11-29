@@ -1,3 +1,5 @@
+name: monitoreo
+
 services:
   prometheus:
     image: prom/prometheus:v2.51.0

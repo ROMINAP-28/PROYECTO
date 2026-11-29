@@ -1,0 +1,342 @@
+﻿{
+    "total":  56,
+    "target":  "http://127.0.0.1:8080/api/FUZZ",
+    "results":  [
+                    {
+                        "input":  "auth/login",
+                        "url":  "http://127.0.0.1:8080/api/auth/login",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.3776930-05:00"
+                    },
+                    {
+                        "input":  "auth/logout",
+                        "url":  "http://127.0.0.1:8080/api/auth/logout",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.4046566-05:00"
+                    },
+                    {
+                        "input":  "auth/me",
+                        "url":  "http://127.0.0.1:8080/api/auth/me",
+                        "status":  200,
+                        "timestamp":  "2026-11-29T07:59:00.4325133-05:00"
+                    },
+                    {
+                        "input":  "registro",
+                        "url":  "http://127.0.0.1:8080/api/registro",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.4419329-05:00"
+                    },
+                    {
+                        "input":  "obtener_reservas",
+                        "url":  "http://127.0.0.1:8080/api/obtener_reservas",
+                        "status":  200,
+                        "timestamp":  "2026-11-29T07:59:00.4525530-05:00"
+                    },
+                    {
+                        "input":  "guardar_reserva",
+                        "url":  "http://127.0.0.1:8080/api/guardar_reserva",
+                        "status":  200,
+                        "timestamp":  "2026-11-29T07:59:00.4620554-05:00"
+                    },
+                    {
+                        "input":  "cancelar_reserva",
+                        "url":  "http://127.0.0.1:8080/api/cancelar_reserva",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.4725749-05:00"
+                    },
+                    {
+                        "input":  "calificar",
+                        "url":  "http://127.0.0.1:8080/api/calificar",
+                        "status":  200,
+                        "timestamp":  "2026-11-29T07:59:00.4837385-05:00"
+                    },
+                    {
+                        "input":  "destinos",
+                        "url":  "http://127.0.0.1:8080/api/destinos",
+                        "status":  200,
+                        "timestamp":  "2026-11-29T07:59:00.4952667-05:00"
+                    },
+                    {
+                        "input":  "destinos/tours",
+                        "url":  "http://127.0.0.1:8080/api/destinos/tours",
+                        "status":  200,
+                        "timestamp":  "2026-11-29T07:59:00.5172318-05:00"
+                    },
+                    {
+                        "input":  "tours",
+                        "url":  "http://127.0.0.1:8080/api/tours",
+                        "status":  200,
+                        "timestamp":  "2026-11-29T07:59:00.5628421-05:00"
+                    },
+                    {
+                        "input":  "agencias",
+                        "url":  "http://127.0.0.1:8080/api/agencias",
+                        "status":  200,
+                        "timestamp":  "2026-11-29T07:59:00.5902961-05:00"
+                    },
+                    {
+                        "input":  "admin/usuarios",
+                        "url":  "http://127.0.0.1:8080/api/admin/usuarios",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.5998420-05:00"
+                    },
+                    {
+                        "input":  "admin/dashboard",
+                        "url":  "http://127.0.0.1:8080/api/admin/dashboard",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.6093777-05:00"
+                    },
+                    {
+                        "input":  "admin/tours",
+                        "url":  "http://127.0.0.1:8080/api/admin/tours",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.6219388-05:00"
+                    },
+                    {
+                        "input":  "admin/comisiones",
+                        "url":  "http://127.0.0.1:8080/api/admin/comisiones",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.6289417-05:00"
+                    },
+                    {
+                        "input":  "admin/agencias",
+                        "url":  "http://127.0.0.1:8080/api/admin/agencias",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.6409790-05:00"
+                    },
+                    {
+                        "input":  "admin/destinos",
+                        "url":  "http://127.0.0.1:8080/api/admin/destinos",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.6482150-05:00"
+                    },
+                    {
+                        "input":  "admin/calidad",
+                        "url":  "http://127.0.0.1:8080/api/admin/calidad",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.6583139-05:00"
+                    },
+                    {
+                        "input":  "admin/notificaciones",
+                        "url":  "http://127.0.0.1:8080/api/admin/notificaciones",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.6662430-05:00"
+                    },
+                    {
+                        "input":  "usuarios",
+                        "url":  "http://127.0.0.1:8080/api/usuarios",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.6745193-05:00"
+                    },
+                    {
+                        "input":  "usuario/guardar",
+                        "url":  "http://127.0.0.1:8080/api/usuario/guardar",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.6823534-05:00"
+                    },
+                    {
+                        "input":  "usuario/eliminar",
+                        "url":  "http://127.0.0.1:8080/api/usuario/eliminar",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.6922036-05:00"
+                    },
+                    {
+                        "input":  "comisiones",
+                        "url":  "http://127.0.0.1:8080/api/comisiones",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.6997740-05:00"
+                    },
+                    {
+                        "input":  "comision/liquidar",
+                        "url":  "http://127.0.0.1:8080/api/comision/liquidar",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.7068092-05:00"
+                    },
+                    {
+                        "input":  "calidad",
+                        "url":  "http://127.0.0.1:8080/api/calidad",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.7143515-05:00"
+                    },
+                    {
+                        "input":  "calidad/eliminar",
+                        "url":  "http://127.0.0.1:8080/api/calidad/eliminar",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.7231873-05:00"
+                    },
+                    {
+                        "input":  "reserva/eliminar",
+                        "url":  "http://127.0.0.1:8080/api/reserva/eliminar",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.7311561-05:00"
+                    },
+                    {
+                        "input":  "agencia/login",
+                        "url":  "http://127.0.0.1:8080/api/agencia/login",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.7485476-05:00"
+                    },
+                    {
+                        "input":  "agencia/registro",
+                        "url":  "http://127.0.0.1:8080/api/agencia/registro",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.7611970-05:00"
+                    },
+                    {
+                        "input":  "agencia/dashboard",
+                        "url":  "http://127.0.0.1:8080/api/agencia/dashboard",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.7681797-05:00"
+                    },
+                    {
+                        "input":  "agencia/destinos",
+                        "url":  "http://127.0.0.1:8080/api/agencia/destinos",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.7754110-05:00"
+                    },
+                    {
+                        "input":  "agencia/tipos",
+                        "url":  "http://127.0.0.1:8080/api/agencia/tipos",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.7830608-05:00"
+                    },
+                    {
+                        "input":  "agencia/servicios",
+                        "url":  "http://127.0.0.1:8080/api/agencia/servicios",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.7905942-05:00"
+                    },
+                    {
+                        "input":  "agencia/disponibilidad",
+                        "url":  "http://127.0.0.1:8080/api/agencia/disponibilidad",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.7976524-05:00"
+                    },
+                    {
+                        "input":  "agencia/paquetes",
+                        "url":  "http://127.0.0.1:8080/api/agencia/paquetes",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.8061629-05:00"
+                    },
+                    {
+                        "input":  "agencia/reservas",
+                        "url":  "http://127.0.0.1:8080/api/agencia/reservas",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.8126928-05:00"
+                    },
+                    {
+                        "input":  "agencia/pagos",
+                        "url":  "http://127.0.0.1:8080/api/agencia/pagos",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.8197789-05:00"
+                    },
+                    {
+                        "input":  "agencia/importar/disponibilidad",
+                        "url":  "http://127.0.0.1:8080/api/agencia/importar/disponibilidad",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:00.8286872-05:00"
+                    },
+                    {
+                        "input":  "eventos",
+                        "url":  "http://127.0.0.1:8080/api/eventos",
+                        "status":  200,
+                        "timestamp":  "2026-11-29T07:59:01.3509777-05:00"
+                    },
+                    {
+                        "input":  "eventos/poll",
+                        "url":  "http://127.0.0.1:8080/api/eventos/poll",
+                        "status":  200,
+                        "timestamp":  "2026-11-29T07:59:01.3609672-05:00"
+                    },
+                    {
+                        "input":  "eventos/emitir",
+                        "url":  "http://127.0.0.1:8080/api/eventos/emitir",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:01.3765246-05:00"
+                    },
+                    {
+                        "input":  "turista/reservas",
+                        "url":  "http://127.0.0.1:8080/api/turista/reservas",
+                        "status":  200,
+                        "timestamp":  "2026-11-29T07:59:01.3961581-05:00"
+                    },
+                    {
+                        "input":  "reservas",
+                        "url":  "http://127.0.0.1:8080/api/reservas",
+                        "status":  200,
+                        "timestamp":  "2026-11-29T07:59:01.4061489-05:00"
+                    },
+                    {
+                        "input":  "calificaciones",
+                        "url":  "http://127.0.0.1:8080/api/calificaciones",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:01.4257442-05:00"
+                    },
+                    {
+                        "input":  "login",
+                        "url":  "http://127.0.0.1:8080/api/login",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:01.4551661-05:00"
+                    },
+                    {
+                        "input":  "logout",
+                        "url":  "http://127.0.0.1:8080/api/logout",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:01.4804910-05:00"
+                    },
+                    {
+                        "input":  "session",
+                        "url":  "http://127.0.0.1:8080/api/session",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:01.4955249-05:00"
+                    },
+                    {
+                        "input":  "me",
+                        "url":  "http://127.0.0.1:8080/api/me",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:01.5015202-05:00"
+                    },
+                    {
+                        "input":  "actuator",
+                        "url":  "http://127.0.0.1:8080/api/actuator",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:01.5103795-05:00"
+                    },
+                    {
+                        "input":  "status",
+                        "url":  "http://127.0.0.1:8080/api/status",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:01.5167110-05:00"
+                    },
+                    {
+                        "input":  "health",
+                        "url":  "http://127.0.0.1:8080/api/health",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:01.5237112-05:00"
+                    },
+                    {
+                        "input":  "metrics",
+                        "url":  "http://127.0.0.1:8080/api/metrics",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:01.5337145-05:00"
+                    },
+                    {
+                        "input":  "info",
+                        "url":  "http://127.0.0.1:8080/api/info",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:01.5397117-05:00"
+                    },
+                    {
+                        "input":  "swagger-ui.html",
+                        "url":  "http://127.0.0.1:8080/api/swagger-ui.html",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:01.5477231-05:00"
+                    },
+                    {
+                        "input":  "api-docs",
+                        "url":  "http://127.0.0.1:8080/api/api-docs",
+                        "status":  0,
+                        "timestamp":  "2026-11-29T07:59:01.5547110-05:00"
+                    }
+                ]
+}

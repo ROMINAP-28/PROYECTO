@@ -75,30 +75,14 @@ PROYECTO/
 │   ├── monitoreo/                     # Plan de monitoreo 360°, logs, performance, alertas y catálogo de herramientas
 │   ├── mantenimiento/                 # Plan de mantenimiento, matriz de tareas, política de backups y PITR
 │   └── exposicion/                    # Guiones por sesión (GUION_S14, GUION_S15, GUION_S16) y presentacion/
-├── monitoreo/                         # Stack ejecutable de observabilidad y métricas
-│   ├── docker-compose.monitoring.yml  # Stack Docker: Prometheus, Grafana, Loki, Promtail, Node Exporter, cAdvisor, Zipkin
-│   ├── prometheus/                    # prometheus.yml y alert_rules.yml (6 alertas críticas)
-│   ├── grafana/                       # Provisioning de datasources y dashboard travelink-overview.json
-│   ├── loki/ y promtail/              # Ingesta y almacenamiento estructurado de logs
-│   └── evidencias/                    # 7 evidencias reales numeradas y subcarpeta capturas/
-├── mantenimiento/                      # Automatización y scripts de mantenimiento operativo
-│   ├── scripts/                       # backup, restore, restore-test, limpiar-logs, healthcheck, reset (.ps1 y .sh)
-│   ├── cron/                          # crontab.txt con programación diaria, semanal y continua
-│   ├── systemd/                       # Unidades .service y .timer para Linux
-│   ├── logrotate/                     # Configuración de rotación de logs travelink
-│   ├── windows/                       # registrar-tarea.ps1 para Windows Task Scheduler
-│   └── evidencias/                    # Evidencias de ejecución (backup real, checksum, restore-test, rotación, tarea)
-├── pruebas/                           # Scripts, configuración, wordlists y evidencias de pruebas
-│   ├── entorno/                       # Scripts de reinicio controlado (reset-db) y siembra sintética (seed)
-│   ├── seguridad/                     # Scripts de escaneo DAST, SAST, SCA, fuzzing y SQLMap
-│   ├── rendimiento/                   # Scripts de pruebas de carga Apache JMeter (.jmx)
-│   └── evidencias/                    # Evidencias ordenadas: seguridad/, rendimiento/, integracion/, cobertura/ y ci/
-└── despliegue/                        # Infraestructura ejecutable de servidor y producción
-    ├── docker/                        # Orquestación multicontenedor prod (docker-compose.prod.yml con Nginx TLS)
-    ├── servidor/                      # travelink.service (systemd), setup-servidor.sh y travelink.conf (Nginx)
-    ├── maven/                         # settings.xml.example y scripts de empaquetado con checksum SHA-256
-    ├── scripts/                       # deploy-prod, rollback y ejecutar-local.bat
-    └── evidencias/                    # Evidencias de empaquetado, compose ps, cabeceras TLS, healthcheck y rollback
+├── pruebas/                           # Suite Central de Pruebas, Despliegue, Monitoreo y Mantenimiento
+│   ├── 01-software/                   # Pruebas Unitarias, Integración, JaCoCo y Carga JMeter
+│   ├── 02-seguridad/                  # DAST ZAP, SQLMap, FFUF, Nikto, Nmap y SCA Dependency-Check
+│   ├── 03-despliegue/                 # docker-compose.prod.yml, Nginx TLS, Maven build y scripts de rollback
+│   ├── 04-monitoreo/                  # docker-compose.monitoring.yml, Prometheus, Grafana, Loki y scripts
+│   ├── 05-mantenimiento/              # Scripts de backup, restore-test, checksum SHA-256, Task Scheduler y cron
+│   └── evidencias/                    # Evidencias consolidadas (seguridad/, rendimiento/, cobertura/)
+└── sql/                               # Esquema DDL y semillas de datos sintéticos
 ```
 
 ---
@@ -162,7 +146,7 @@ docker compose up -d --build
 ### Opción 3: Entorno de Producción con Nginx Reverse Proxy y TLS Hardening
 Aprovisiona el clúster seguro de 3 niveles (`nginx` perimetral con TLS + `app` en red privada con G1GC tuning + `db` MySQL aislada):
 ```bash
-docker compose --env-file .env -f despliegue/docker/docker-compose.prod.yml up -d --build
+docker compose --env-file .env -f pruebas/03-despliegue/docker/docker-compose.prod.yml up -d --build
 ```
 - Aplicación accesible en: **`https://localhost`** (acepte el certificado autofirmado en desarrollo).
 - Verificación de cabeceras de seguridad perimetral:
@@ -212,4 +196,4 @@ Consulte los índices detallados de cada área del proyecto:
   - [Sesión 14: Seguridad](docs/exposicion/GUION_S14_SEGURIDAD.md)
   - [Sesión 15: Despliegue y CI/CD](docs/exposicion/GUION_S15_DESPLIEGUE.md)
   - [Sesión 16: Monitoreo y Mantenimiento (Vigente)](docs/exposicion/GUION_S16_MONITOREO.md)
-- 💻 **Ejecución Local Rápida:** Ejecutar `despliegue/scripts/ejecutar-local.bat` para iniciar la aplicación con perfiles locales.
+- 💻 **Ejecución Local Rápida:** Ejecutar `pruebas/03-despliegue/scripts/ejecutar-local.bat` para iniciar la aplicación con perfiles locales.

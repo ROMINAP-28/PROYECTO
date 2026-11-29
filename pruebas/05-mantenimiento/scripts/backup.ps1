@@ -17,7 +17,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$ProjectRoot = Resolve-Path (Join-Path $ScriptDir "..\..")
+$ProjectRoot = (Resolve-Path (Join-Path $ScriptDir "..\..\..")).Path
 
 # 1. Cargar variables de entorno (desde entorno de proceso o .env)
 $envPath = Join-Path $ProjectRoot ".env"
@@ -44,7 +44,7 @@ if (-not $DbPass) {
 
 # 2. Configurar directorio de respaldos
 if (-not $BackupDir) {
-    $BackupDir = Join-Path $ProjectRoot "mantenimiento\backups"
+    $BackupDir = (Resolve-Path (Join-Path $ScriptDir "..\backups")).Path
 }
 if (-not (Test-Path $BackupDir)) {
     New-Item -ItemType Directory -Path $BackupDir -Force | Out-Null

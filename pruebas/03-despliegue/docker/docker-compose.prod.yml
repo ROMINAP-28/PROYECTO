@@ -1,3 +1,5 @@
+name: docker
+
 services:
   db:
     image: mysql:8.0

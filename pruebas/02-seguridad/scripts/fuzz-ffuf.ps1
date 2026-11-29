@@ -1,4 +1,4 @@
-﻿# ==============================================================================
+# ==============================================================================
 # ¿QUÉ HACE ESTE SCRIPT? (EN 1 LÍNEA):
 # Ejecuta fuzzing masivo de rutas con FFUF para descubrir endpoints ocultos y verificar que los accesos privados devuelvan 401/403.
 # USO RÁPIDO: .\fuzz-ffuf.ps1

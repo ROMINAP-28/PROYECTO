@@ -1,4 +1,4 @@
-﻿# ==============================================================================
+# ==============================================================================
 # ¿QUE HACE ESTE SCRIPT? (EN 1 LINEA):
 # Restaura el ultimo backup en una BD temporal en Docker, audita el conteo de tablas y destruye la BD temporal.
 # USO RAPIDO: .\restore-test.ps1

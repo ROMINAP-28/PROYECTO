@@ -13,8 +13,10 @@ function getTourIdFromUrl() {
 }
 
 function mostrarPaqueteNoDisponible() {
+    const loading = document.getElementById('detail-loading-state');
     const wrapper = document.getElementById('detail-main-wrapper');
     const noDisp = document.getElementById('paquete-no-disponible');
+    if (loading) loading.style.display = 'none';
     if (wrapper) wrapper.style.display = 'none';
     if (noDisp) noDisp.style.display = 'block';
     document.title = 'Paquete no disponible - Travelink';
@@ -245,6 +247,12 @@ function renderizarDetalle(tour) {
 
     // 6. Salidas y cupos disponibles
     renderizarSalidas(tour.fechas || []);
+
+    // Mostrar el detalle solo cuando ya está poblado con los datos reales
+    const loadingEl = document.getElementById('detail-loading-state');
+    const wrapperEl = document.getElementById('detail-main-wrapper');
+    if (loadingEl) loadingEl.style.display = 'none';
+    if (wrapperEl) wrapperEl.style.display = 'block';
 }
 
 function renderizarSalidas(fechas) {
@@ -262,8 +270,10 @@ function renderizarSalidas(fechas) {
             </div>`;
         if (btnReservar) {
             btnReservar.disabled = true;
-            btnReservar.style.opacity = '0.5';
+            btnReservar.style.opacity = '0.85';
+            btnReservar.style.background = '#94a3b8';
             btnReservar.style.cursor = 'not-allowed';
+            btnReservar.innerHTML = '<i class="fa-solid fa-ban" style="margin-right:6px;"></i> Agotado';
             btnReservar.title = 'No hay salidas disponibles';
         }
         return;
@@ -274,8 +284,12 @@ function renderizarSalidas(fechas) {
 
     if (btnReservar) {
         btnReservar.disabled = !hayDisponibles;
-        btnReservar.style.opacity = hayDisponibles ? '1' : '0.5';
+        btnReservar.style.opacity = hayDisponibles ? '1' : '0.85';
+        btnReservar.style.background = hayDisponibles ? '' : '#94a3b8';
         btnReservar.style.cursor = hayDisponibles ? 'pointer' : 'not-allowed';
+        btnReservar.innerHTML = hayDisponibles
+            ? 'Reservar ahora'
+            : '<i class="fa-solid fa-ban" style="margin-right:6px;"></i> Agotado';
         btnReservar.title = hayDisponibles ? 'Continuar con la reserva' : 'Todas las salidas están agotadas';
     }
 

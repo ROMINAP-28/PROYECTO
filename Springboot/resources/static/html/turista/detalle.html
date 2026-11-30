@@ -133,8 +133,14 @@
             </a>
         </div>
 
-        <!-- Contenedor Principal Dinámico del Tour -->
-        <div id="detail-main-wrapper">
+        <!-- Estado de carga inicial para evitar mostrar datos falsos antes de recibir el tour -->
+        <div id="detail-loading-state" style="text-align:center; padding:80px 20px; color:#64748b;">
+            <i class="fa-solid fa-spinner fa-spin" style="font-size:36px; color:#196f3d; margin-bottom:14px; display:block;"></i>
+            <p style="font-size:15px; font-weight:600; margin:0;">Cargando información del paquete turístico...</p>
+        </div>
+
+        <!-- Contenedor Principal Dinámico del Tour (oculto hasta cargar datos reales) -->
+        <div id="detail-main-wrapper" style="display:none;">
             <!-- Top Section: Gallery + Header Info -->
             <div class="detail-top-grid">
                 <!-- Left: Gallery -->

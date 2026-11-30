@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Healthcheck Actuator - TRAVELINK
 .DESCRIPTION
@@ -16,6 +16,9 @@ try {
     $Response = Invoke-WebRequest -Uri $TargetUrl -UseBasicParsing -TimeoutSec $TimeoutSec -ErrorAction Stop
     $StatusCode = $Response.StatusCode
     $Content = $Response.Content
+    if ($Content -is [byte[]]) {
+        $Content = [System.Text.Encoding]::UTF8.GetString($Content)
+    }
 
     if ($StatusCode -eq 200 -and $Content -match '"status"\s*:\s*"UP"') {
         Write-Host "[OK] Healthcheck exitoso: $TargetUrl -> HTTP $StatusCode (UP)" -ForegroundColor Green

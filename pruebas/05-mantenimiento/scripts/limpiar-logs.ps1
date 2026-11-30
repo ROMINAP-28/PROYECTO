@@ -8,7 +8,7 @@
 #>
 
 param(
-    [string]$LogsDir = "$PSScriptRoot\..\..\logs",
+    [string]$LogsDir = "$PSScriptRoot\..\..\..\logs",
     [int]$RetentionDays = 14
 )
 

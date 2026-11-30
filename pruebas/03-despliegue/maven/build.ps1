@@ -5,7 +5,7 @@
     Ejecuta el empaquetado del archivo JAR con el wrapper de Maven y calcula su checksum SHA-256.
 #>
 $ErrorActionPreference = "Stop"
-$ProjectRoot = Resolve-Path "$PSScriptRoot\..\.."
+$ProjectRoot = Resolve-Path "$PSScriptRoot\..\..\.."
 
 Write-Host "=== [TRAVELINK] Compilacion de Artefacto de Produccion (JAR) ===" -ForegroundColor Cyan
 Set-Location $ProjectRoot

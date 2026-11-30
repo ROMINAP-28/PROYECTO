@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Script de Restauración de Base de Datos para TRAVELINK (PowerShell).
 .DESCRIPTION
@@ -16,7 +16,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$ProjectRoot = Resolve-Path (Join-Path $ScriptDir "..\..")
+$ProjectRoot = Resolve-Path (Join-Path $ScriptDir "..\..\..")
 
 # 1. Cargar variables de entorno
 $envPath = Join-Path $ProjectRoot ".env"

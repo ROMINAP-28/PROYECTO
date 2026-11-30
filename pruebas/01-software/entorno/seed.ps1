@@ -1,4 +1,4 @@
-# ==========================================================
+﻿# ==========================================================
 # TRAVELINK - SCRIPT DE CARGA DE SEED SINTÉTICO LOCAL
 # Entorno: Local exclusivamente (Docker / Windows PowerShell)
 # ==========================================================
@@ -9,7 +9,7 @@ param()
 $ErrorActionPreference = "Stop"
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$ProjectRoot = Resolve-Path "$ScriptDir\..\.."
+$ProjectRoot = Resolve-Path "$ScriptDir\..\..\.."
 Set-Location $ProjectRoot
 
 # GUARD 1: Verificar raíz del proyecto

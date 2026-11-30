@@ -1,4 +1,4 @@
-# ==========================================================
+﻿# ==========================================================
 # TRAVELINK - SCRIPT DE REINICIO DE BASE DE DATOS LOCAL
 # Entorno: Local exclusivamente (Docker / Windows PowerShell)
 # ==========================================================
@@ -11,7 +11,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$ProjectRoot = Resolve-Path "$ScriptDir\..\.."
+$ProjectRoot = Resolve-Path "$ScriptDir\..\..\.."
 Set-Location $ProjectRoot
 
 # GUARD 1: Verificar que se ejecute desde la raíz del proyecto TRAVELINK

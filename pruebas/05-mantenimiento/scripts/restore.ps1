@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Script de Restauración de Base de Datos para TRAVELINK (PowerShell).
 .DESCRIPTION
@@ -87,7 +87,7 @@ if ($mysqlCmd) {
     Get-Content $tempSql | & mysql.exe --host=$DbHost --port=$DbPort --user=$DbUser --default-character-set=utf8mb4 $DbName
 } else {
     $containerName = if ($env:CONTAINER_DB_NAME) { $env:CONTAINER_DB_NAME } else { "travelink-db-prod" }
-    docker exec -i $containerName mysql -u$DbUser -p"$DbPass" --default-character-set=utf8mb4 $DbName < $tempSql
+    Get-Content -Path $tempSql -Raw -Encoding UTF8 | docker exec -i -e "MYSQL_PWD=$DbPass" $containerName mysql -u $DbUser --default-character-set=utf8mb4 $DbName
 }
 $env:MYSQL_PWD = $null
 

@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Prueba de Integridad de Respaldos con Checksum SHA-256 - TRAVELINK
 .DESCRIPTION

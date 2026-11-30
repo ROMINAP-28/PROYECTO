@@ -1,4 +1,4 @@
-﻿# ==========================================================
+# ==========================================================
 # TRAVELINK - SCRIPT DE REINICIO DE BASE DE DATOS LOCAL
 # Entorno: Local exclusivamente (Docker / Windows PowerShell)
 # ==========================================================

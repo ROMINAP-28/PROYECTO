@@ -56,7 +56,7 @@ services:
     expose:
       - "8080"
     environment:
-      DB_URL: jdbc:mysql://db:3306/${MYSQL_DATABASE:-DBTravelink}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Lima&characterEncoding=UTF-8
+      DB_URL: ${DB_URL:-jdbc:mysql://db:3306/DBTravelink?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Lima&characterEncoding=UTF-8}
       DB_USERNAME: ${DB_USERNAME:-avnadmin}
       DB_PASSWORD: ${DB_PASSWORD:-AVNS_GohPsfjQ1YmM-IL7AoH}
       MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: http://host.docker.internal:9411/api/v2/spans

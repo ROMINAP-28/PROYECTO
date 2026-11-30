@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Script de Restauración de Base de Datos para TRAVELINK (PowerShell).
 .DESCRIPTION

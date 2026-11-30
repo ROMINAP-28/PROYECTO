@@ -1,4 +1,4 @@
-﻿# ==========================================================
+# ==========================================================
 # TRAVELINK - SCRIPT DE CARGA DE SEED SINTÉTICO LOCAL
 # Entorno: Local exclusivamente (Docker / Windows PowerShell)
 # ==========================================================

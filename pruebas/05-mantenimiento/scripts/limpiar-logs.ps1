@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Limpieza y Rotación de Logs - TRAVELINK
 .DESCRIPTION

@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Healthcheck Actuator - TRAVELINK
 .DESCRIPTION

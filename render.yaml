@@ -31,6 +31,6 @@ services:
       - key: DB_PASSWORD
         sync: false
 
-      # Parámetros JVM optimizados para contenedores y límite de memoria
+      # Parámetros JVM optimizados para contenedores y arranque rápido en Free Tier
       - key: JAVA_OPTS
-        value: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -XX:+UseG1GC -Dfile.encoding=UTF-8"
+        value: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -XX:TieredStopAtLevel=1 -Dspring.jmx.enabled=false -Dfile.encoding=UTF-8"

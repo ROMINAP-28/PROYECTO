@@ -13,7 +13,7 @@ COPY mvnw mvnw.cmd pom.xml ./
 RUN sed -i 's/\r$//' mvnw && chmod +x mvnw
 
 # Descargar dependencias en cache
-RUN ./mvnw dependency:go-offline -B || true
+RUN ./mvnw dependency:resolve -B || true
 
 # 2. Copiar estructura real del proyecto (Springboot/src, Springboot/resources)
 COPY Springboot ./Springboot
@@ -41,6 +41,6 @@ USER travelink
 
 EXPOSE 8080
 
-ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -Dfile.encoding=UTF-8"
+ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -XX:TieredStopAtLevel=1 -Dspring.jmx.enabled=false -Dfile.encoding=UTF-8"
 
 ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
